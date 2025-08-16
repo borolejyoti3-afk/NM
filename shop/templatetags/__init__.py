@@ -1,0 +1,2 @@
+
+# Marks templatetags as package

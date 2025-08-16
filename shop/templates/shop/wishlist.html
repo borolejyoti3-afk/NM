@@ -1,0 +1,32 @@
+{% extends 'shop/base.html' %}
+{% block title %}Your Wishlist{% endblock %}
+{% block content %}
+<h1>Your Wishlist</h1>
+{% if wishlist_items %}
+<div class="row">
+    {% for item in wishlist_items %}
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" class="card-img-top" alt="{{ item.product.name }}">
+            {% else %}
+                <img src="https://via.placeholder.com/300x200?text=No+Image" class="card-img-top" alt="No image">
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ item.product.name }}</h5>
+                <p class="card-text">${{ item.product.price }}</p>
+                <a href="{% url 'shop:product_detail' item.product.id %}" class="btn btn-primary mb-2">View Details</a>
+                <a href="{% url 'shop:add_to_cart' item.product.id %}" class="btn btn-success mb-2">Add to Cart</a>
+                <form method="post" action="{% url 'shop:remove_wishlist_item' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>Your wishlist is empty.</p>
+{% endif %}
+{% endblock %}

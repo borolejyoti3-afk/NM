@@ -1,0 +1,52 @@
+{% extends 'shop/base.html' %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+{% if cart_items %}
+<form id="checkout-form" method="post">
+    {% csrf_token %}
+    <input type="text" name="full_name" value="{{ full_name }}" placeholder="Full Name" required class="form-control mb-2">
+    <input type="email" name="email" value="{{ email }}" placeholder="Email" required class="form-control mb-2">
+    <input type="text" name="address" value="{{ address }}" placeholder="Address" required class="form-control mb-2">
+    <input type="text" name="city" value="{{ city }}" placeholder="City" required class="form-control mb-2">
+    <input type="text" name="postal_code" value="{{ postal_code }}" placeholder="Postal Code" required class="form-control mb-2">
+    <input type="text" name="country" value="{{ country }}" placeholder="Country" required class="form-control mb-2">
+
+    <h3>Order Total: ${{ total|floatformat:2 }}</h3>
+
+    {% if client_secret %}
+    <div id="card-element" class="mb-3"></div>
+    <div id="card-errors" style="color:red;"></div>
+    <button id="pay-button" class="btn btn-success">Pay with Card</button>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+    const stripe = Stripe('{{ stripe_publishable_key }}');
+    const elements = stripe.elements();
+    const card = elements.create('card');
+    card.mount('#card-element');
+
+    const form = document.getElementById('checkout-form');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const {error, paymentIntent} = await stripe.confirmCardPayment(
+            '{{ client_secret }}', {
+                payment_method: {card: card, billing_details: {name: document.querySelector('input[name="full_name"]').value, email: document.querySelector('input[name="email"]').value}}
+            }
+        );
+        if(error) {
+            document.getElementById('card-errors').textContent = error.message;
+        } else if(paymentIntent.status === 'succeeded') {
+            form.submit();
+        }
+    });
+    </script>
+    {% else %}
+    <button type="submit" class="btn btn-success">Proceed to Payment</button>
+    {% endif %}
+</form>
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}

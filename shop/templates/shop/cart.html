@@ -1,0 +1,56 @@
+{% extends 'shop/base.html' %}
+{% load mul %}
+{% load custom_tags %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<h1>Your Cart</h1>
+
+{% if cart_items %}
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart_items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>${{ item.product.price }}</td>
+            <td>
+                <form method="post" action="{% url 'shop:update_cart_item' item.id %}">
+                    {% csrf_token %}
+                    {{ quantity_forms|get_item:item.id }}
+                    <button type="submit" class="btn btn-sm btn-primary mt-1">Update</button>
+                </form>
+            </td>
+            <td>${{ item.quantity|mul:item.product.price|floatformat:2 }}</td>
+            <td>
+                <form method="post" action="{% url 'shop:remove_cart_item' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="3" class="text-end fw-bold">Total:</td>
+            <td colspan="2" class="fw-bold">${{ total|floatformat:2 }}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<a href="{% url 'shop:checkout' %}" class="btn btn-success">Proceed to Checkout</a>
+
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}
