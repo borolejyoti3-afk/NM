@@ -1,12 +1,19 @@
 import os
 from pathlib import Path
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-change-this-secret-key'
-DEBUG = True
-ALLOWED_HOSTS = []
+# -----------------
+# Security
+# -----------------
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-change-this-secret-key")
+DEBUG = os.environ.get("DEBUG", "False") == "True"
+ALLOWED_HOSTS = ["*"]  # Allow all for Render; restrict later to your domain if needed
 
+# -----------------
+# Installed Apps
+# -----------------
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -17,6 +24,9 @@ INSTALLED_APPS = [
     'shop',
 ]
 
+# -----------------
+# Middleware
+# -----------------
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -29,6 +39,9 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'nursery_project.urls'
 
+# -----------------
+# Templates
+# -----------------
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -47,13 +60,20 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'nursery_project.wsgi.application'
 
+# -----------------
+# Database (SQLite locally, Postgres on Render)
+# -----------------
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        ssl_require=False
+    )
 }
 
+# -----------------
+# Password Validation
+# -----------------
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -61,20 +81,31 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# -----------------
+# Internationalization
+# -----------------
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
+# -----------------
+# Static & Media Files
+# -----------------
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = BASE_DIR / 'staticfiles'   # only one definition now
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# -----------------
+# Default Primary Key
+# -----------------
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Stripe configuration
-STRIPE_SECRET_KEY = "12345"
-STRIPE_PUBLISHABLE_KEY = "12345"
+# -----------------
+# Stripe Configuration
+# -----------------
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "12345")
+STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "12345")
